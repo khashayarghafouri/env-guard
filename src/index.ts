@@ -5,6 +5,51 @@
  * variables are set before running an application.
  */
 
+import * as fs from 'fs';
+import * as path from 'path';
+
+/**
+ * Loads KEY=VALUE pairs from a .env file into process.env.
+ * Existing environment variables are not overwritten.
+ */
+export function loadEnvFile(filePath: string): void {
+  const resolvedPath = path.resolve(filePath);
+
+  if (!fs.existsSync(resolvedPath)) {
+    console.error(`\x1b[31mEnv file not found: ${resolvedPath}\x1b[0m`);
+    process.exit(1);
+  }
+
+  const contents = fs.readFileSync(resolvedPath, 'utf8');
+
+  for (const line of contents.split('\n')) {
+    const trimmed = line.trim();
+
+    if (!trimmed || trimmed.startsWith('#')) {
+      continue;
+    }
+
+    const separatorIndex = trimmed.indexOf('=');
+    if (separatorIndex === -1) {
+      continue;
+    }
+
+    const key = trimmed.slice(0, separatorIndex).trim();
+    let value = trimmed.slice(separatorIndex + 1).trim();
+
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+
+    if (key && process.env[key] === undefined) {
+      process.env[key] = value;
+    }
+  }
+}
+
 /**
  * Interface for environment variable keys with optional type validation.
  */
