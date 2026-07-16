@@ -34,8 +34,20 @@ export function loadEnvFile(filePath: string): void {
       continue;
     }
 
-    const key = trimmed.slice(0, separatorIndex).trim();
+    let key = trimmed.slice(0, separatorIndex).trim();
+    if (key.startsWith('export ')) {
+      key = key.slice('export '.length).trim();
+    }
+
     let value = trimmed.slice(separatorIndex + 1).trim();
+
+    // Strip inline comments outside quoted values (KEY=value # comment)
+    if (!(value.startsWith('"') || value.startsWith("'"))) {
+      const commentIndex = value.indexOf(' #');
+      if (commentIndex !== -1) {
+        value = value.slice(0, commentIndex).trim();
+      }
+    }
 
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
