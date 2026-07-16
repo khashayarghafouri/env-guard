@@ -195,6 +195,16 @@ describe('loadEnvFile', () => {
     expect(process.env.TEST_ENV_FILE_VAR).toBe('loaded');
   });
 
+  it('should strip inline comments and export prefixes', () => {
+    const envFile = path.join(tempDir, '.env');
+    fs.writeFileSync(envFile, 'export INLINE_COMMENT=hello # world\nQUOTED="keep # hash"\n');
+
+    loadEnvFile(envFile);
+
+    expect(process.env.INLINE_COMMENT).toBe('hello');
+    expect(process.env.QUOTED).toBe('keep # hash');
+  });
+
   it('should not overwrite existing environment variables', () => {
     const envFile = path.join(tempDir, '.env');
     process.env.EXISTING_VAR = 'from-shell';
